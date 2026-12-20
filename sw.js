@@ -1,4 +1,4 @@
-const V='faeroer-v11';
+const V='faeroer-v12';
 const CORE=['./','index.html','manifest.webmanifest','lib/leaflet.js','lib/leaflet.css','lib/exceljs.min.js','icon-192.png','icon-512.png','icon-180.png','fonti.html'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});

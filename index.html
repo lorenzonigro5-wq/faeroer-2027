@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Fær Øer – carta nautica</title>
 <meta name="claude:search" content="Mappa interattiva delle Isole Fær Øer con 40 trekking, 21 posti per dormire tra campeggi, capanni gratuiti e shelter, e i porti dei traghetti con linee e link per prenotare. Si clicca su un percorso o su un posto per vedere durata, dislivello, prezzo, guida obbligatoria e contatti. Filtri per difficoltà, trekking gratuiti o a pagamento e tipo di alloggio. Stile carta topografica con legenda laterale.">
 <link rel="manifest" href="manifest.webmanifest">
@@ -118,7 +118,7 @@ const D={"coast":[["Streymoy",[[62.0,-6.7726],[61.9991,-6.7708],[61.9958,-6.7659
 <script>
 {
 const MOB=matchMedia('(max-width:800px)').matches;
-L.Popup.mergeOptions({maxHeight:Math.round(innerHeight*(MOB?.5:.6)),autoPanPaddingTopLeft:L.point(12,60),autoPanPaddingBottomRight:L.point(12,12),maxWidth:MOB?Math.min(250,innerWidth-70):260});
+L.Popup.mergeOptions({maxHeight:Math.round(innerHeight*(MOB?.4:.6)),autoPanPaddingTopLeft:L.point(12,60),autoPanPaddingBottomRight:L.point(12,12),maxWidth:MOB?Math.min(250,innerWidth-70):260});
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const DC={Facile:'#2e9d4e',Medio:'#e08a00',Impegnativo:'#d32f2f'};
 const SC={gratis:['#00838f','Bivacco / area gratis'],quasi:['#7b1fa2','Quota simbolica'],shelter:['#455a64','Shelter da prenotare'],camp:['#1565c0','Campeggio (a pagamento)'],casa:['#c2185b','Casa (Airbnb / Booking)']};
@@ -314,6 +314,8 @@ function renderS(){const q=QS.trim().toLowerCase();const grp=x=>x.kind==='v'?x.k
  $('fs').innerHTML=[['camp','Campeggi',SC.camp[0]],['biv','Bivacchi e shelter',SC.gratis[0]],['e','Mangiare','#b5541c'],['g','Supermercati','#5f7d23'],['d','Docce','#0277bd']].map(([k,l,c])=>chip(k,l,c,FS[k])).join('');
  LS=it;srch();
  $('rs').innerHTML=it.map(x=>x.kind==='v'?`<li tabindex="0" data-i="v${x.i}"><span class="b sq" style="background:${x.c};color:${x.c}">${x.ic}</span><span><b>${esc(x.name)}</b><small>${esc(x.island)} · ${x.lbl}${x.k==='e'?' · '+esc(x.price||''):(x.hours?' · '+esc(x.hours):'')}</small></span></li>`:liS(x).replace(/<small([^>]*)>/,`<small$1>${esc(x.isl)} · `)).join('')||'<li class="empty">Nessun servizio</li>'}
+['gesturestart','gesturechange','gestureend'].forEach(t=>document.getElementById('map').addEventListener(t,e=>e.preventDefault(),{passive:false}));
+{const pp=map.getPane('popupPane');pp.style.transition='opacity .18s';map.on('zoomstart',()=>{pp.style.opacity=0});map.on('zoomend',()=>{pp.style.opacity=1})}
 function smoothOpen(x){const pin=x.pin;if(!pin)return;const ll=pin.getLatLng(),z=cur?map.getZoom():Math.max(map.getZoom(),11.5),H=map.getSize().y,pt=map.project(ll,z).subtract([0,Math.round(H/2-70)]),c=map.unproject(pt,z);map.closePopup();
  if(map.getZoom()>=z-.01&&map.latLngToContainerPoint(ll).distanceTo([map.getSize().x/2,H-70])<40){pin.openPopup();return}
  map.flyTo(c,z,{duration:.65,easeLinearity:.3});map.once('moveend',()=>setTimeout(()=>pin.openPopup(),30))}
