@@ -363,7 +363,7 @@ const liF=x=>`<li tabindex="0" data-i="f${x.k}"><span class="flag" style="width:
 
 const MIXC=(a,b,t)=>{const h=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16));const A=h(a),B=h(b);return '#'+A.map((v,i)=>Math.round(v*(1-t)+B[i]*t).toString(16).padStart(2,'0')).join('')};
 function hiIsl(){IS.forEach(x=>x.pin.setOpacity(cur&&x.name!==cur?.35:1));if(typeof RR!=='undefined')Object.entries(RL).forEach(([r,ix])=>{if(HL&&HL.includes(+r))return;const mine=!cur||ix.some(i=>PF[i].island===cur);RR[r].setStyle({opacity:mine?.8:.25})});LANDP.forEach(({n,o,l})=>{const on=!cur||n===cur;l.setStyle({opacity:(o.opacity??1)*(on?1:.35),fillOpacity:o.fill===false?0:(o.fillOpacity??1),fillColor:o.fill===false?undefined:(on?o.fillColor:MIXC(o.fillColor||'#ffffff','#c9dcd6',.6)),weight:cur&&n===cur&&o.fill!==false?(o.weight||1)*2:(o.weight||1)})});}
-function draw(){hiIsl();
+function draw(){hiIsl();if(typeof gVis==='function')gVis();
  FR.forEach(l=>l.addTo(map));FD.forEach((m,k)=>{if(!(HL&&HL.some(r=>RL[r].includes(k))))m.remove()});
  if(cur){const mine=P.map((p,k)=>k).filter(k=>PF[k].island===cur);const rs=new Set();mine.forEach(k=>P[k][3].forEach(r=>rs.add(r)));P.forEach((p,k)=>{if(p[3].some(r=>rs.has(r)))FD[k].addTo(map).bringToFront()})}
  if(!cur){
@@ -399,7 +399,7 @@ $('list').addEventListener('click',e=>{const g=e.target.closest('[data-g]');if(g
  const li=e.target.closest('li');if(!li)return;if(!cur&&li.dataset.i)return goTo(li);pick(li)});
 $('list').addEventListener('change',e=>{if(e.target.id==='gsel')gSw(+e.target.value);if(e.target.id==='gname'){GR.list[GR.cur].name=(e.target.value.trim()||'Giro '+(GR.cur+1)).slice(0,40);gSave();renderG()}});
 $('list').addEventListener('input',e=>{if(e.target.id==='qt'){QT=e.target.value;renderT()}if(e.target.id==='qs'){QS=e.target.value;renderS()}});
-$('list').addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.sec){OPEN[d.dataset.sec]=d.open?1:0;if(d.dataset.sec==='t'||d.dataset.sec==='s')srch()}},true);
+$('list').addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.sec){OPEN[d.dataset.sec]=d.open?1:0;if(d.dataset.sec==='t'||d.dataset.sec==='s')srch();if(d.dataset.sec==='g'){gVis();if(d.open){if(G.length)gFit()}else{map.closePopup();map.flyToBounds(HOMEB,{duration:.6})}}}},true);
 $('list').addEventListener('keydown',e=>{if(e.key==='Enter')pick(e.target.closest('li'))});
 $('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;SHOW[b.dataset.k]=SHOW[b.dataset.k]?0:1;draw()});
 function pick(li){if(!li?.dataset.i)return;if(MOB)scrollTo({top:0,behavior:'smooth'});const k=li.dataset.i,x=(k[0]==='t'?T:k[0]==='f'?PF:k[0]==='c'?PC:k[0]==='p'?PP:k[0]==='v'?SV:SALL)[+k.slice(1)];setTimeout(()=>smoothOpen(x),MOB?250:0)}
@@ -433,7 +433,7 @@ function legs(){const out=[];let prev=AIR,pI='Vágar';G.forEach(g=>{const x=byId
   if(FPORT[I]){const [m,i,r]=FPORT[I];road(PP2(m));const ll=(r===7?fseg(r,m,i):[PP2(m),PP2(i)]);segs.push({f:1,pts:ll});at=PP2(i)}}
  road(p);const km=segs.filter(s=>!s.f).reduce((a,s)=>a+hav(s.pts[0],s.pts[1]),0)*1.35;
  const fl=I!==pI?[...new Set([pI,I].filter(i=>FPORT[i]).map(i=>FPORT[i][2]))]:[];out.push({g,x,from:prev,to:p,km,fl,segs,arr:I!==pI&&FPORT[I]?FPORT[I][2]:null,arrI:I});prev=p;pI=I});return out}
-const GL=L.layerGroup().addTo(map);
+const GL=L.layerGroup();const HOMEB=[[61.38,-7.75],[62.42,-6.2]];function gVis(){const on=OPEN.g&&!cur;if(on&&!map.hasLayer(GL))GL.addTo(map);if(!on&&map.hasLayer(GL))GL.remove()}
 function drawG(){GL.clearLayers();if(!G.length)return;
  legs().forEach(l=>l.segs.forEach(sg=>{if(!sg.f)L.polyline(sg.pts,{color:'#fff',weight:6,opacity:.8,interactive:false}).addTo(GL);L.polyline(sg.pts,{color:'#9c2f1f',weight:sg.f?2.5:3,opacity:.95,dashArray:sg.f?'5 6':null,interactive:false}).addTo(GL)}));
  L.marker(AIR,{icon:L.divIcon({className:'',html:'<div class="gst">✈</div>',iconSize:[24,24],iconAnchor:[12,12]}),zIndexOffset:900,interactive:false}).addTo(GL);
