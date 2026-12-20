@@ -454,7 +454,16 @@ function renderG(){const el=$('pg');if(!el)return;$('gn').textContent=GR.list.le
  if(gShare)h+=`<textarea class="gtxt" readonly rows="8">${esc(gText())}</textarea><div class="gempty">Copia il testo e mandalo nel gruppo: chi lo riceve incolla il codice qui sotto, su Importa.</div>`;
  el.innerHTML=gBar()+h+gImp()}
 const gImp=()=>`<div class="gimp"><input id="gcode" placeholder="Incolla un codice GIRO:…" aria-label="Codice del giro"><button data-g="imp">Importa</button></div>`;
-function gAdd(id,day){let rep='';if(day!=null&&id[0]==='s'){const o=G.findIndex(g=>isN(g)&&g.day===day&&g.id!==id);if(o>=0){rep=gName(byId(G[o].id));G.splice(o,1)}}const i=G.findIndex(g=>g.id===id);if(day==null){if(i>=0){G.splice(i,1);toast('Tolto dal giro')}}else if(i>=0){if(G[i].day===day){G.splice(i,1);toast('Tolto dal giro')}else{const [g]=G.splice(i,1);g.day=day;G.push(g);gSort();toast(rep?'Notte cambiata: tolto '+rep:'Spostato a '+dayLbl(day))}}else{G.push({id,day});gSort();toast(rep?'Notte cambiata: tolto '+rep:(id[0]==='s'?'Notte del '+dayLbl(day).toLowerCase():'Aggiunto · '+dayLbl(day)))}gSave();drawG();renderG();gBtns()}
+function gAdd(id,day){const isS=id[0]==='s';
+ if(day==null){const n=G.filter(g=>g.id===id).length;G=G.filter(g=>g.id!==id);toast(n>1?'Tolte '+n+' notti':'Tolto dal giro')}
+ else if(isS){const me=G.findIndex(g=>g.id===id&&g.day===day);
+  if(me>=0){G.splice(me,1);toast('Tolta la notte del '+dayLbl(day).toLowerCase())}
+  else{let rep='';const o=G.findIndex(g=>isN(g)&&g.day===day);if(o>=0){rep=gName(byId(G[o].id));G.splice(o,1)}G.push({id,day});gSort();
+   const nn=G.filter(g=>g.id===id).map(g=>g.day);toast(rep?'Notte cambiata: tolto '+rep:(nn.length>1?'Notti qui: '+nn.join(', '):'Notte del '+dayLbl(day).toLowerCase()))}}
+ else{const i=G.findIndex(g=>g.id===id);
+  if(i>=0){if(G[i].day===day){G.splice(i,1);toast('Tolto dal giro')}else{const [g]=G.splice(i,1);g.day=day;G.push(g);gSort();toast('Spostato a '+dayLbl(day))}}
+  else{G.push({id,day});gSort();toast('Aggiunto · '+dayLbl(day))}}
+ gSave();drawG();renderG();gBtns()}
 function gAct(b){const a=b.dataset.g,n=+b.dataset.n;
  if(a==='go')return gOpen(byId(G[n].id));
  if(a==='d-'){G[n].day=Math.max(1,G[n].day-1);gSort()}
@@ -526,7 +535,9 @@ function toast(t){let d=$('toast');if(!d){d=document.createElement('div');d.id='
 // "+ Aggiungi al giro" in every popup
 const GIDS=[...T.map((x,i)=>['t'+i,x]),...SALL.map((x,i)=>['s'+i,x]).filter(([,x])=>x.type!=='casa')];
 GIDS.forEach(([id,x])=>{const p=x.pin.getPopup();if(p)p.setContent(p.getContent()+`<div class="addg" data-add="${id}"></div>`)});
-function gBtns(){document.querySelectorAll('.addg').forEach(b=>{const g=G.find(g=>g.id===b.dataset.add);const nt=b.dataset.add[0]==='s';b.innerHTML=`<div class="addh">${g?(nt?'Notte del '+dayLbl(g.day).toLowerCase():'Nel giro · '+dayLbl(g.day))+' · tocca un altro giorno per spostarlo':(nt?'☾ Dormi qui: scegli la notte (chiude il giorno)':'＋ Aggiungi al giro: scegli il giorno')}</div><div class="addd">${Array.from({length:GMAX},(_,i)=>i+1).map(d=>{const oth=nt&&G.find(q=>isN(q)&&q.day===d&&q.id!==b.dataset.add);return `<button data-addd="${d}" class="${g&&g.day===d?'on':oth?'used':''}" aria-label="${dayLbl(d)}${oth?', notte già scelta: '+esc(byId(oth.id).name):''}" title="${oth?'Già scelta: '+esc(byId(oth.id).name)+' · tocca per sostituirla':''}">${d}</button>`}).join('')}</div>${nt&&G.some(q=>isN(q)&&q.id!==b.dataset.add)?'<div class="addn">Sbiaditi: notti già scelte altrove. Toccane uno per sostituirla.</div>':''}<div style="display:none"></div>${g?'<button class="addx" data-addx="1">Togli dal giro</button>':''}`})}
+function gBtns(){document.querySelectorAll('.addg').forEach(b=>{const id=b.dataset.add,nt=id[0]==='s',mine=G.filter(g=>g.id===id),days=mine.map(g=>g.day).sort((a,c)=>a-c);
+ const head=nt?(days.length?'☾ Notti qui: '+days.join(', ')+' · tocca per aggiungerne o toglierne':'☾ Dormi qui: scegli una o più notti (chiudono il giorno)'):(days.length?'Nel giro · '+dayLbl(days[0])+' · tocca un altro giorno per spostarlo':'＋ Aggiungi al giro: scegli il giorno');
+ b.innerHTML=`<div class="addh">${head}</div><div class="addd">${Array.from({length:GMAX},(_,i)=>i+1).map(d=>{const on=days.includes(d),oth=nt&&!on&&G.find(q=>isN(q)&&q.day===d&&q.id!==id);return `<button data-addd="${d}" class="${on?'on':oth?'used':''}" aria-label="${dayLbl(d)}${oth?', notte già scelta: '+esc(byId(oth.id).name):''}" title="${oth?'Già scelta: '+esc(byId(oth.id).name)+' · tocca per sostituirla':''}">${d}</button>`}).join('')}</div>${nt&&G.some(q=>isN(q)&&q.id!==id)?'<div class="addn">Sbiaditi: notti già scelte altrove. Toccane uno per sostituirla.</div>':''}${days.length?'<button class="addx" data-addx="1">'+(nt&&days.length>1?'Togli tutte le notti qui':'Togli dal giro')+'</button>':''}`})}
 map.on('popupopen',()=>setTimeout(gBtns));
 document.addEventListener('click',e=>{const w=e.target.closest('.addg');if(!w)return;const d=e.target.closest('[data-addd]'),x=e.target.closest('[data-addx]');if(d){e.preventDefault();gAdd(w.dataset.add,+d.dataset.addd)}else if(x){e.preventDefault();gAdd(w.dataset.add,null)}});
 drawG();
