@@ -529,6 +529,6 @@ const ZI=map.getZoom();const zk=()=>{const z=map.getZoom(),k=Math.max(.5,Math.mi
 draw();
 addEventListener('claude:export',e=>e.detail.setRows('#list',[...T.map(x=>({N:x.n,Nome:x.name,Isola:x.isl,Difficoltà:x.diff,Durata:x.dur,Prezzo:x.price,Guida:x.guide})),...S.map(x=>({Nome:x.name,Isola:x.isl,Tipo:x.lbl,Info:x.desc}))]));
 }
-</script><script>(function(){var d=document.getElementById('splash'),t0=Date.now(),done=false;function hide(){if(done)return;done=true;setTimeout(function(){d.classList.add('out');setTimeout(function(){d.remove()},300)},Math.max(0,450-(Date.now()-t0)))}addEventListener('load',hide);setTimeout(hide,1500);d.addEventListener('click',function(){t0=0;hide()})})();</script>
+</script><script>(function(){var d=document.getElementById('splash'),t0=Date.now(),done=false;function hide(){if(done)return;done=true;setTimeout(function(){d.classList.add('out');setTimeout(function(){d.remove()},300)},Math.max(0,1000-(Date.now()-t0)))}addEventListener('load',hide);setTimeout(hide,2000);d.addEventListener('click',function(){t0=0;hide()})})();</script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 </body></html>
